@@ -1,14 +1,14 @@
 # What does a USDT transfer on TRON cost now?
 
 <!--STATIC:ANSWER-->
-**6.43 TRX if the recipient holds USDT, 13.03 TRX if it holds none.** The network burns this when the sending wallet has no energy. With energy rented from Tronergy it was 1.39 or 2.77 TRX on 26 December 2026, 21:56 UTC. Bandwidth adds up to 0.345 TRX in every case.
+**6.43 TRX if the recipient holds USDT, 13.03 TRX if it holds none.** The network burns this when the sending wallet has no energy. With energy rented from Tronergy it was 1.19 or 2.38 TRX on 26 December 2026, 22:04 UTC. Bandwidth adds up to 0.345 TRX in every case.
 
 | The recipient | Energy needed | Burned without energy | Energy to rent | Rented for 1 hour |
 | --- | --- | --- | --- | --- |
-| holds USDT | 64,285 | 6.4285 TRX | 65,000 | 1.39 TRX |
-| holds no USDT, for example a new address | 130,285 | 13.0285 TRX | 131,000 | 2.77 TRX |
+| holds USDT | 64,285 | 6.4285 TRX | 65,000 | 1.19 TRX |
+| holds no USDT, for example a new address | 130,285 | 13.0285 TRX | 131,000 | 2.38 TRX |
 
-Checked on 26 December 2026, 21:56 UTC: the energy with a simulated transfer on a public TRON node, the burn with the network price of 100 sun per energy.
+Checked on 26 December 2026, 22:04 UTC: the energy with a simulated transfer on a public TRON node, the burn with the network price of 100 sun per energy.
 <!--/STATIC:ANSWER-->
 
 Why there are two prices, and how to pay less: [USDT TRC20 transfer fee](https://tronergy.io/usdt-trc20-fee). To rent the energy for one transfer, open [the order page](https://docs.tronergy.io/order) or see [below](#order-tron-energy-without-an-account-also-in-an-ai-chat). We are Tronergy, we sell this energy, and the rental prices here are ours.
