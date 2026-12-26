@@ -5,13 +5,15 @@ live public price-history (basis=quote only, same rule as the rest of the site).
 Why: the page's JSON-LD answers, intro paragraph, static hour-of-day table, monthly
 savings table and footer snapshot were hand-written on 2026-12-19 and drifted as
 the 168h window rolled. The live JS table below them was current; the crawler-visible
-statics were 4 days old. This tool regenerates every static figure from the payload.
+static texts were 4 days old. This tool regenerates every static figure from the payload.
 
 Run: python3 tools/update_cheapest_static.py
 Nothing is invented: every number is computed from the API response.
 """
-import json, os, re, ssl, sys, urllib.request
-from datetime import datetime, timezone
+import json, os, re, sys
+from datetime import datetime
+
+from open_https import open_https
 
 _here = os.path.dirname(os.path.abspath(__file__))
 if os.path.isdir(os.path.join(_here, "..", "content", "site")):
@@ -23,10 +25,7 @@ UA = "Mozilla/5.0 (compatible; tronergy-growth-bot/1.0)"
 
 
 def fetch(url):
-    req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "application/json"})
-    ca = "/etc/ssl/cert.pem"
-    tls = ssl.create_default_context(cafile=ca if os.path.exists(ca) else None)
-    with urllib.request.urlopen(req, timeout=30, context=tls) as r:
+    with open_https(url, headers={"User-Agent": UA, "Accept": "application/json"}) as r:
         return json.loads(r.read().decode())
 
 
@@ -129,12 +128,12 @@ def main():
              f'<table>\n<thead><tr><th>UTC window</th><th>Avg TRX / 65k</th><th>vs cheapest</th></tr></thead>\n<tbody>\n{rows}</tbody></table>\n\n')
     html = re.sub(r'<h2>7-day average by UTC hour</h2>.*?(?=<h2>Live: average price by hour of day)', lambda m: block, html, count=1, flags=re.S)
 
-    sav = ""
+    savings = ""
     for n in (100, 1000, 10000):
-        sav += f'<tr><td>{n:,}</td><td>{d3 * n:,.0f} TRX</td><td>{c2 * n:,.0f} TRX</td><td>{spread * n:,.0f} TRX</td></tr>\n'
+        savings += f'<tr><td>{n:,}</td><td>{d3 * n:,.0f} TRX</td><td>{c2 * n:,.0f} TRX</td><td>{spread * n:,.0f} TRX</td></tr>\n'
     savblock = (f'<h2>Monthly savings by sending in the cheap window</h2>\n'
                 f'<p class="muted">Assumes the 7-day average for each window; energy only (bandwidth and activation are charged separately when needed).</p>\n'
-                f'<table>\n<thead><tr><th>Transfers / month</th><th>At {dear3_lo:02d}:00–{(dear3_lo + 3) % 24:02d}:00 UTC ({d3:.2f} TRX)</th><th>At 04:00–06:00 UTC ({c2:.2f} TRX)</th><th>Difference</th></tr></thead>\n<tbody>\n{sav}</tbody></table>\n')
+                f'<table>\n<thead><tr><th>Transfers / month</th><th>At {dear3_lo:02d}:00–{(dear3_lo + 3) % 24:02d}:00 UTC ({d3:.2f} TRX)</th><th>At 04:00–06:00 UTC ({c2:.2f} TRX)</th><th>Difference</th></tr></thead>\n<tbody>\n{savings}</tbody></table>\n')
     html = re.sub(r'<h2>Monthly savings by sending in the cheap window</h2>.*?(?=<p class="muted">For comparison, the network burns)', lambda m: savblock, html, count=1, flags=re.S)
 
     html = re.sub(r'Snapshot figures computed [^<]*\.', f'Snapshot figures computed {stamp} from {len(pts)} hourly quotes ({lo}–{hi:.4f} TRX).', html, count=1)

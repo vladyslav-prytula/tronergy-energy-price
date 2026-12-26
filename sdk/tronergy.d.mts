@@ -1,4 +1,4 @@
-// Type definitions for sdk/tronergy.mjs (Tronergy API client, v1.0.1)
+// Type definitions for sdk/tronergy.mjs (Tronergy API client, v1.0.2)
 
 export const VERSION: string;
 export const DEFAULT_BASE_URL: string;

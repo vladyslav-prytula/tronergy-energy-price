@@ -20,7 +20,7 @@
 //
 // Docs: https://docs.tronergy.io  ·  Source: https://github.com/vladyslav-prytula/tronergy-energy-price/tree/main/sdk
 
-export const VERSION = "1.0.1";
+export const VERSION = "1.0.2";
 export const DEFAULT_BASE_URL = "https://apiv2.tronergy.io";
 
 const PUBLIC_RATE = "/api/relayer_tron/public/rate";

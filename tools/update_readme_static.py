@@ -6,8 +6,10 @@ Every figure is computed from hourly quotes (basis=quote). Repeated points are l
 
 Run: python3 tools/update_readme_static.py
 """
-import json, os, re, ssl, statistics, sys, urllib.request
+import json, os, re, statistics, sys
 from datetime import datetime
+
+from open_https import open_https
 
 HIST = "https://apiv2.tronergy.io/api/relayer_tron/public/price-history?hours=168&energy=65000"
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -18,10 +20,7 @@ BLOCK = re.compile(r"(<!--STATIC:PRICE-->\n).*?(<!--/STATIC:PRICE-->)", re.S)
 
 
 def fetch():
-    ca = "/etc/ssl/cert.pem"
-    ctx = ssl.create_default_context(cafile=ca if os.path.exists(ca) else None)
-    req = urllib.request.Request(HIST, headers={"User-Agent": "tronergy-readme/1.0", "Accept": "application/json"})
-    with urllib.request.urlopen(req, timeout=30, context=ctx) as response:
+    with open_https(HIST, headers={"User-Agent": "tronergy-readme/1.0", "Accept": "application/json"}) as response:
         return json.load(response)["points"]
 
 

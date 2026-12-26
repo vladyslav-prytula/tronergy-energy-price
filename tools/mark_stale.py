@@ -17,7 +17,7 @@ that are already in the HTML and from the current UTC time.
 
 Run:  python3 tools/mark_stale.py [--max-age-min 90] [--now 2026-12-20T20:30:00Z] [--root DIR]
 """
-import argparse, json, os, re, sys
+import argparse, json, os, re
 from datetime import datetime, timezone
 
 DEFAULT_MAX_AGE = 90  # minutes; our refreshes run at least hourly

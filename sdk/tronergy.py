@@ -32,7 +32,7 @@ import urllib.request
 import uuid
 from typing import Any, Dict, Iterator, List, Optional
 
-__version__ = "1.0.1"
+__version__ = "1.0.2"
 
 DEFAULT_BASE_URL = "https://apiv2.tronergy.io"
 _PUBLIC_RATE = "/api/relayer_tron/public/rate"
@@ -112,7 +112,7 @@ class Tronergy:
             req = urllib.request.Request(url, data=data, method=method,
                                          headers=self._headers(auth, body is not None))
             try:
-                with urllib.request.urlopen(req, timeout=self.timeout) as resp:
+                with _open(req, self.timeout) as resp:
                     raw = resp.read()
                     return json.loads(raw) if raw else {}
             except urllib.error.HTTPError as e:
@@ -268,7 +268,7 @@ class Tronergy:
         req = urllib.request.Request(
             self._url(_STREAM, {"operationId": operation_id}),
             headers=dict(self._headers(True, False), accept="text/event-stream"), method="GET")
-        with urllib.request.urlopen(req, timeout=timeout) as resp:
+        with _open(req, timeout) as resp:
             for raw in resp:
                 line = raw.decode("utf-8", "replace").strip()
                 if not line.startswith("data:"):
@@ -283,6 +283,34 @@ class Tronergy:
     def balance(self, environment: str = "live", chain: str = "tron") -> Dict[str, Any]:
         """Prepaid balance: available, inflight, total in TRX decimal strings."""
         return self._request("GET", _BALANCE, params={"chain": chain, "environment": environment})
+
+
+def _check(url: str) -> str:
+    """Return the address if it is safe to send an API key there: https, or this computer for tests."""
+    parts = urllib.parse.urlsplit(url)
+    if parts.scheme == "https" and parts.hostname:
+        return url
+    if parts.scheme == "http" and parts.hostname in ("localhost", "127.0.0.1", "::1"):
+        return url
+    raise ValueError(f"base_url must start with https:// ({parts.scheme or 'no'} address refused)")
+
+
+class _SameHostRedirects(urllib.request.HTTPRedirectHandler):
+    """urllib repeats every header after a redirect, so the API key must not follow one to another host."""
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        if urllib.parse.urlsplit(_check(newurl)).netloc != urllib.parse.urlsplit(req.full_url).netloc:
+            raise ValueError("the server sent the request to another host, refused")
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
+def _open(req: urllib.request.Request, timeout: float) -> Any:
+    _check(req.full_url)
+    opener = urllib.request.OpenerDirector()  # empty: it knows neither file:// nor ftp://
+    for handler in (urllib.request.ProxyHandler(), urllib.request.HTTPHandler(), urllib.request.HTTPSHandler(),
+                    _SameHostRedirects(), urllib.request.HTTPDefaultErrorHandler(), urllib.request.HTTPErrorProcessor()):
+        opener.add_handler(handler)
+    return opener.open(req, timeout=timeout)
 
 
 def _retry_after(header: Optional[str], attempt: int) -> float:

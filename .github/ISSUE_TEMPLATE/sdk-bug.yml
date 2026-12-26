@@ -19,7 +19,7 @@ body:
     id: versions
     attributes:
       label: SDK or MCP server version, and language version
-      placeholder: SDK 1.0.1, Python 3.13
+      placeholder: SDK 1.0.2, Python 3.13
     validations:
       required: true
   - type: input

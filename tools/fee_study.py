@@ -12,8 +12,11 @@ USDT contract directly. Python standard library only, no key needed.
 That file holds wallet addresses. It stays on your computer: git ignores the folder.
 `summarize` writes totals only. `check` reads some listed blocks again and compares the totals.
 """
-import argparse, collections, concurrent.futures, csv, json, os, random, ssl, statistics, sys, time, urllib.request
+import argparse, collections, concurrent.futures, csv, json, os, random, statistics, sys, time
 from datetime import datetime, timezone
+from urllib.parse import urlsplit
+
+from open_https import KNOWN_HOSTS, open_https
 
 NODE = os.environ.get("TRON_NODE", "https://tron-rpc.publicnode.com")
 USDT = "41a614f803b6fd780986a42c78ec9c7f77e6ded13c"
@@ -23,16 +26,15 @@ PRICE_HISTORY = "https://apiv2.tronergy.io/api/relayer_tron/public/price-history
 COUNT_FIELDS = ["calls", "transfers", "successful", "out_of_energy", "other_failed", "to_address_without_usdt",
                 "burned_all", "burned_part", "burned_none", "paid_bandwidth", "paid_bandwidth_only"]
 FIELDS = COUNT_FIELDS + ["energy_used", "trx_burned_for_energy", "trx_burned_for_bandwidth"]
-CA = "/etc/ssl/cert.pem"
-TLS = ssl.create_default_context(cafile=CA if os.path.exists(CA) else None)
+HOSTS = KNOWN_HOSTS | {urlsplit(NODE).hostname}  # TRON_NODE may name another node
 
 
 def request(url, body=None):
     for attempt in range(5):
         try:
             data = None if body is None else json.dumps(body).encode()
-            req = urllib.request.Request(url, data, {"Content-Type": "application/json", "User-Agent": "tron-fee-study/1.0"})
-            with urllib.request.urlopen(req, timeout=30, context=TLS) as response:
+            headers = {"Content-Type": "application/json", "User-Agent": "tron-fee-study/1.0"}
+            with open_https(url, data=data, headers=headers, hosts=HOSTS) as response:
                 return json.load(response)
         except OSError as error:
             last = error

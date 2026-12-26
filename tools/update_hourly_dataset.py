@@ -9,9 +9,11 @@ points by UTC hour of day and writes:
 
 Usage: python3 tools/update_hourly_dataset.py [--energy 65000] [--hours 168]
 """
-import argparse, csv, json, os, re, ssl, sys, urllib.request
+import argparse, csv, json, os, re
 from collections import defaultdict
 from datetime import datetime, timezone
+
+from open_https import open_https
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = os.path.join(ROOT, "content", "site") if os.path.isdir(os.path.join(ROOT, "content", "site")) else ROOT
@@ -111,15 +113,7 @@ def main():
     ap.add_argument("--hours", type=int, default=168)
     a = ap.parse_args()
     url = f"{API}?hours={a.hours}&energy={a.energy}"
-    # python.org macOS builds ship without root certs wired into OpenSSL
-    ctx = ssl.create_default_context()
-    try:
-        ctx.load_default_certs()
-    except Exception:
-        pass
-    if not os.environ.get("SSL_CERT_FILE") and os.path.exists("/etc/ssl/cert.pem"):
-        ctx = ssl.create_default_context(cafile="/etc/ssl/cert.pem")
-    with urllib.request.urlopen(url, timeout=30, context=ctx) as r:
+    with open_https(url) as r:
         d = json.loads(r.read().decode())
     allp = [p for p in d["points"] if p.get("priceTrx") is not None]
     # basis=quote only: `carried` repeats the previous quote (an outage artefact) and

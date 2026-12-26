@@ -12,7 +12,6 @@ Exit 1 with --check when a page would change.
 """
 import json, os, re, subprocess, sys
 from datetime import datetime, timezone
-from urllib.request import urlopen
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SITE = os.path.dirname(HERE)
@@ -111,7 +110,7 @@ def main():
     check = "--check" in sys.argv
     now = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%MZ")
     py = python_snapshot()
-    nd = node_snapshot()
+    node = node_snapshot()
     mp = mcp_call("get_energy_price")
     mc = mcp_call("get_cheapest_hours", {"hours": 168})
     mc_sum = {
@@ -120,7 +119,7 @@ def main():
         "dear_h": mc["dearestHourUtc"]["utcHour"] + " UTC", "dear_v": f'{mc["dearestHourUtc"]["avgTrx"]:.4f}',
     }
     changed = []
-    for page, snap in (("python-sdk.html", py), ("node-sdk.html", nd)):
+    for page, snap in (("python-sdk.html", py), ("node-sdk.html", node)):
         path = os.path.join(SITE, page)
         html = open(path, encoding="utf-8").read()
         p = snap["p"]; last = snap["last"]; s = summarize(snap["c"])
@@ -164,7 +163,7 @@ def main():
         html = html[:m2.start()] + new_s + html[m2.end():]
     if "mcp-server.html" in " ".join(changed):
         open(path, "w", encoding="utf-8").write(html)
-    print(f"sdk snapshots {now}: python {py['p']['priceTrx']} TRX, node {nd['p']['priceTrx']} TRX, mcp {mp['priceTrx']} TRX")
+    print(f"sdk snapshots {now}: python {py['p']['priceTrx']} TRX, node {node['p']['priceTrx']} TRX, mcp {mp['priceTrx']} TRX")
     print("changed:", ", ".join(changed) if changed else "none")
     if check and changed:
         sys.exit(1)

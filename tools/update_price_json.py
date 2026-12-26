@@ -18,8 +18,10 @@ was not returned by /rate or by price-history.
 
 Run: python3 tools/update_price_json.py     (cron: every loop, after update_compare)
 """
-import json, os, ssl, sys, time, urllib.error, urllib.request
+import json, os, sys, time, urllib.error
 from datetime import datetime, timezone
+
+from open_https import open_https
 
 _here = os.path.dirname(os.path.abspath(__file__))
 if os.path.isdir(os.path.join(_here, "..", "content", "site")):
@@ -33,14 +35,6 @@ STALE_AFTER = 3600  # max age of a snapshot before it is labelled stale (s)
 LOG_KEEP = 2000
 
 
-def _ctx():
-    cafile = os.environ.get("SSL_CERT_FILE") or ("/etc/ssl/cert.pem" if os.path.exists("/etc/ssl/cert.pem") else None)
-    return ssl.create_default_context(cafile=cafile) if cafile else None
-
-
-CTX = _ctx()
-
-
 def now_iso():
     return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
@@ -49,8 +43,7 @@ def probe(energy):
     url = f"{BASE}/rate?energy={energy}"
     t0 = time.time()
     try:
-        req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "application/json"})
-        with urllib.request.urlopen(req, timeout=30, context=CTX) as r:
+        with open_https(url, headers={"User-Agent": UA, "Accept": "application/json"}) as r:
             body = json.loads(r.read().decode("utf-8"))
             http = r.status
     except urllib.error.HTTPError as e:
@@ -67,9 +60,8 @@ def probe(energy):
 
 def history():
     try:
-        req = urllib.request.Request(f"{BASE}/price-history?hours=168&energy=65000",
-                                     headers={"User-Agent": UA, "Accept": "application/json"})
-        with urllib.request.urlopen(req, timeout=30, context=CTX) as r:
+        with open_https(f"{BASE}/price-history?hours=168&energy=65000",
+                        headers={"User-Agent": UA, "Accept": "application/json"}) as r:
             d = json.loads(r.read().decode("utf-8"))
     except Exception:
         return None

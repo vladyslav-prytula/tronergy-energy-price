@@ -21,9 +21,11 @@ Usage:
   python3 tools/check_links.py --offline       # parse content/site/*.html instead
   python3 tools/check_links.py --json reports/link-health.json
 """
-import argparse, glob, json, os, re, ssl, sys, urllib.error, urllib.request
+import argparse, json, os, re, sys, urllib.error
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
+
+from open_https import ANY_HOST, open_https
 
 BASE = "https://vladyslav-prytula.github.io/tronergy-energy-price/"
 PAGES = ["", "cheapest-time.html", "widget.html", "usdt-trc20-fees-at-volume.html",
@@ -49,28 +51,10 @@ HREF_RE = re.compile(r'(?:href|src)="([^"]+)"')
 UA = "TronergyLinkCheck/1.0 (+https://tronergy.io)"
 
 
-def _ssl_context():
-    """python.org builds on macOS have no default CA bundle; use certifi, then the
-    macOS system bundle, before falling back to the interpreter default."""
-    try:
-        import certifi
-        return ssl.create_default_context(cafile=certifi.where())
-    except ImportError:
-        pass
-    for cafile in ("/etc/ssl/cert.pem", "/usr/local/etc/openssl/cert.pem"):
-        if os.path.exists(cafile):
-            return ssl.create_default_context(cafile=cafile)
-    return ssl.create_default_context()
-
-
-SSL_CTX = _ssl_context()
-
-
 def fetch(url, timeout=25):
     """Return (status, error). Follows redirects (urllib default)."""
-    req = urllib.request.Request(url, headers={"User-Agent": UA})
     try:
-        with urllib.request.urlopen(req, timeout=timeout, context=SSL_CTX) as r:
+        with open_https(url, headers={"User-Agent": UA}, timeout=timeout, hosts=ANY_HOST) as r:
             r.read(1)  # touch the body so the status is real
             return r.status, None
     except urllib.error.HTTPError as e:
@@ -97,8 +81,7 @@ def collect_links(offline_root):
             if not ok(st):
                 sources.append((p or "index.html", f"__FETCH_FAILED__ {st} {err}"))
                 continue
-            req = urllib.request.Request(BASE + p, headers={"User-Agent": UA})
-            with urllib.request.urlopen(req, timeout=25, context=SSL_CTX) as r:
+            with open_https(BASE + p, headers={"User-Agent": UA}, timeout=25) as r:
                 sources.append((p or "index.html", r.read().decode("utf-8", "replace")))
 
     links = {}

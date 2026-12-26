@@ -13,7 +13,9 @@ Idempotent: a second run reports "0 claims changed".
 Run: python3 tools/update_static_claims.py
      ... --check   (report only, exit 1 if anything is stale)
 """
-import argparse, json, os, re, ssl, sys, urllib.request
+import argparse, json, os, re, sys
+
+from open_https import open_https
 
 _here = os.path.dirname(os.path.abspath(__file__))
 if os.path.isdir(os.path.join(_here, "..", "content", "site")):
@@ -25,10 +27,7 @@ UA = "Mozilla/5.0 (compatible; tronergy-growth-bot/1.0)"
 
 
 def fetch(url):
-    req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "application/json"})
-    ca = "/etc/ssl/cert.pem"
-    tls = ssl.create_default_context(cafile=ca if os.path.exists(ca) else None)
-    with urllib.request.urlopen(req, timeout=30, context=tls) as r:
+    with open_https(url, headers={"User-Agent": UA, "Accept": "application/json"}) as r:
         return json.loads(r.read().decode())
 
 

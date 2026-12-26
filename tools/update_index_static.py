@@ -13,11 +13,13 @@ The static numbers sit between <!--STATIC:PRICE--> ... <!--/STATIC:PRICE--> and 
 replaced by live values in the browser on load. Nothing is invented: every value
 comes from those responses, stamped with quotedAt.
 
-Run: python3 tools/update_index_static.py   (SSL_CERT_FILE=/etc/ssl/cert.pem on python.org 3.14)
+Run: python3 tools/update_index_static.py
 """
-import json, os, re, ssl, sys, urllib.request
+import json, os, re, sys
 from datetime import datetime, timezone
 from decimal import Decimal, ROUND_HALF_UP
+
+from open_https import open_https
 
 _here = os.path.dirname(os.path.abspath(__file__))
 if os.path.isdir(os.path.join(_here, "..", "content", "site")):
@@ -30,18 +32,8 @@ UA = "Mozilla/5.0 (compatible; tronergy-growth-bot/1.0)"
 START, END = "<!--STATIC:PRICE-->", "<!--/STATIC:PRICE-->"
 
 
-def _ctx():
-    # python.org macOS builds ship without a CA bundle; fall back to the system one
-    cafile = os.environ.get("SSL_CERT_FILE") or ("/etc/ssl/cert.pem" if os.path.exists("/etc/ssl/cert.pem") else None)
-    return ssl.create_default_context(cafile=cafile) if cafile else None
-
-
-_CTX = _ctx()
-
-
 def fetch(url):
-    req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "application/json"})
-    with urllib.request.urlopen(req, timeout=30, context=_CTX) as r:
+    with open_https(url, headers={"User-Agent": UA, "Accept": "application/json"}) as r:
         return json.loads(r.read().decode("utf-8"))
 
 
