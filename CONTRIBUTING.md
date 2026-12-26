@@ -20,7 +20,7 @@ npm test
 
 The Python tools open web addresses only through `tools/open_https.py`. A new host needs a line in its list.
 
-Scripts write the figures on most pages again several times a day, so please report a wrong figure as an issue instead of editing it by hand.
+Scripts write the figures on most pages, so please report a wrong figure as an issue instead of editing it by hand.
 
 Code you send is published under the MIT license.
 

@@ -5,7 +5,7 @@ import { join } from 'node:path'
 import { test } from 'node:test'
 
 const root = join(import.meta.dirname, '..')
-const files = ['sdk/tests/test_client.py', 'tools/tests/test_fee_study.py', 'tools/tests/test_hourly_dataset.py', 'tools/tests/test_open_https.py']
+const files = ['sdk/tests/test_client.py', 'tools/tests/test_fee_study.py', 'tools/tests/test_hourly_dataset.py', 'tools/tests/test_open_https.py', 'tools/tests/test_readme_answer.py']
 
 for (const file of files) {
   test(file, () => {

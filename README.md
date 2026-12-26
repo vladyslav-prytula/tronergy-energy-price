@@ -1,16 +1,50 @@
-# Tronergy: live TRON energy price
+# What does a USDT transfer on TRON cost now?
 
-[![Check](https://github.com/vladyslav-prytula/tronergy-energy-price/actions/workflows/check.yml/badge.svg)](https://github.com/vladyslav-prytula/tronergy-energy-price/actions/workflows/check.yml) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+<!--STATIC:ANSWER-->
+**6.43 TRX if the recipient holds USDT, 13.03 TRX if it holds none.** The network burns this when the sending wallet has no energy. With energy rented from Tronergy it was 1.19 or 2.38 TRX on 26 December 2026, 22:04 UTC. Bandwidth adds up to 0.345 TRX in every case.
 
-Check what a USDT TRC-20 transfer costs on TRON right now. No API key.
+| The recipient | Energy needed | Burned without energy | Energy to rent | Rented for 1 hour |
+| --- | --- | --- | --- | --- |
+| holds USDT | 64,285 | 6.4285 TRX | 65,000 | 1.19 TRX |
+| holds no USDT, for example a new address | 130,285 | 13.0285 TRX | 131,000 | 2.38 TRX |
 
-[![The price page on 26 December 2026: a USDT transfer to someone who holds USDT costs 1.51 TRX, and 3.03 TRX to a new holder](docs/price-page.png)](https://vladyslav-prytula.github.io/tronergy-energy-price/)
+Checked on 26 December 2026, 22:04 UTC: the energy with a simulated transfer on a public TRON node, the burn with the network price of 100 sun per energy.
+<!--/STATIC:ANSWER-->
 
-**Status:** in use. The page asks for the live price each time you open it. A script writes the files in `data/`, and each one says when it was made.
+Why there are two prices, and how to pay less: [USDT TRC20 transfer fee](https://tronergy.io/usdt-trc20-fee). To rent the energy for one transfer, open [the order page](https://docs.tronergy.io/order) or see [below](#order-tron-energy-without-an-account-also-in-an-ai-chat). We are Tronergy, we sell this energy, and the rental prices here are ours.
+
+The table above is a snapshot with its time. The [price page](https://vladyslav-prytula.github.io/tronergy-energy-price/) and the price API below give the price of this moment, without a key.
 
 - **[Read the live price](https://vladyslav-prytula.github.io/tronergy-energy-price/)**
 - **[Install an official package](https://github.com/Tronergy/tronergy-packages#install)** for TypeScript, Python, PHP or n8n
 - **[Send USDT without TRX](https://docs.tronergy.io/docs/guides/send-usdt)**
+
+## Check it yourself
+
+This asks a public TRON node to simulate a transfer of 1 USDT to an address that holds none. Nothing is signed or sent.
+
+```sh
+curl -s https://tron-rpc.publicnode.com/wallet/triggerconstantcontract -d '{
+  "owner_address": "TNXoiAJ3dct8Fjg4M9fkLFh9S2v9TXc32G",
+  "contract_address": "TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t",
+  "function_selector": "transfer(address,uint256)",
+  "parameter": "0000000000000000000000003695eacdc2dd05036c8a45710c64a24f0dda332a00000000000000000000000000000000000000000000000000000000000f4240",
+  "visible": true
+}' | grep -o '"energy_used":[^,]*'
+```
+
+The answer is the energy, 130285 in December 2026. Multiply it by `getEnergyFee` from `wallet/getchainparameters`, which is 100 sun, and divide by 1,000,000 to get TRX. For your own recipient, run `npx tron-usdt-fee RECIPIENT`.
+
+## Order TRON energy without an account, also in an AI chat
+
+1. Open `https://dash.tronergy.io/buy#from=SENDER&to=RECEIVER`. `SENDER` is your own wallet that sends the USDT and gets the energy. `RECEIVER` is the address that receives the USDT.
+2. Compare both addresses with your own. The shop checks the receiver, chooses 65,000 or 131,000 energy and shows the price.
+3. Create the payment. Pay the exact amount once, in TRX, from your own wallet and not from an exchange.
+4. Wait until the page says that the energy is there. Only then send the USDT, within one hour. Keep 0.345 TRX for bandwidth.
+
+An AI assistant can do the first steps for you. Give it [docs.tronergy.io/order](https://docs.tronergy.io/order) and both addresses, and it answers with the size, the price and this link. If it is connected to our MCP server `https://docs.tronergy.io/mcp`, its tool `create_energy_order` creates the unpaid order inside the chat. You still pay from your own wallet.
+
+Never give a private key or a seed phrase to anyone for this. We do not ask for one. More: [rent TRON energy](https://tronergy.io/rent-tron-energy), [order with an AI assistant](https://tronergy.io/order-energy-with-ai).
 
 ## Installation
 
@@ -21,10 +55,10 @@ curl "https://apiv2.tronergy.io/api/relayer_tron/public/rate?energy=65000"
 ```
 
 ```json
-{"ok":true,"currency":"TRX","energy":65000,"billedEnergy":65000,"priceTrx":"1.443500","priceSun":"1443500","sunPerEnergy":22.2077,"quotedAt":"2026-12-26T00:21:22.837Z"}
+{"ok":true,"currency":"TRX","energy":65000,"billedEnergy":65000,"priceTrx":"1.385000","priceSun":"1385000","sunPerEnergy":21.3077,"quotedAt":"2026-12-26T21:53:34.211Z"}
 ```
 
-This is a real answer from 26 December 2026, 00:21 UTC. That much energy is enough for one USDT transfer to someone who already holds USDT. The energy cost 1.44 TRX. Without it the network burns about 6.5 TRX. Bandwidth is extra in both cases.
+This is a real answer from 26 December 2026, 21:53 UTC. It shows the form of the answer; the price has changed since then. That much energy is enough for one USDT transfer to someone who already holds USDT. Bandwidth is extra.
 
 For your own code, take the official package:
 
@@ -53,12 +87,12 @@ This repository contains the average, minimum and maximum price for each UTC hou
 ## What time of day is TRON energy cheapest?
 
 <!--STATIC:PRICE-->
-At Tronergy, 04:00 to 06:00 UTC. From 18 to 25 December 2026, the median price of 65,000 energy was 1.03 TRX in those hours and 2.10 TRX at 17:00 UTC. This is one week from one seller, based on 153 hourly quotes, so check the live price before you buy.
+At Tronergy, 04:00 to 06:00 UTC. From 19 to 26 December 2026, the median price of 65,000 energy was 1.11 TRX in those hours and 2.10 TRX at 17:00 UTC. This is one week from one seller, based on 153 hourly quotes, so check the live price before you buy.
 <!--/STATIC:PRICE-->
 
 ## How much energy does a USDT TRC-20 transfer need?
 
-About 65,000 energy if the recipient already holds USDT, and about 131,000 if the recipient holds none, because the address is new or sent all its USDT away. Without energy, the network burns about 6.5 or 13.1 TRX at 100 sun per energy.
+64,285 energy if the recipient already holds USDT, and 130,285 if the recipient holds none, because the address is new or sent all its USDT away. The amount of USDT does not matter. Energy is sold in rounded sizes, 65,000 and 131,000, which leave a little spare.
 
 ## Who pays the USDT fee on TRON?
 
@@ -134,6 +168,8 @@ To run it in another client, see [mcp/README.md](mcp/README.md).
 
 ## Pages
 
+[![The live price page, opened on 26 December 2026](docs/price-page.png)](https://vladyslav-prytula.github.io/tronergy-energy-price/)
+
 | Page | What it shows |
 | --- | --- |
 | [Price today](https://vladyslav-prytula.github.io/tronergy-energy-price/) | Live cost of 65,000 and 131,000 energy, compared with burning TRX |
@@ -141,7 +177,7 @@ To run it in another client, see [mcp/README.md](mcp/README.md).
 | [Who pays the USDT fee](https://vladyslav-prytula.github.io/tronergy-energy-price/who-pays-usdt-fees.html) | One week of TRON blocks, with method and CSV files |
 | [TRON fee statistics](https://vladyslav-prytula.github.io/tronergy-energy-price/tron-fee-statistics.html) | Monthly fee numbers with a CSV file |
 | [Fees at volume](https://vladyslav-prytula.github.io/tronergy-energy-price/usdt-trc20-fees-at-volume.html) | Monthly cost for 1,000 to 100,000 transfers |
-| [Gasless API](https://vladyslav-prytula.github.io/tronergy-energy-price/gasless-trc20-api.html) | Sending USDT from a wallet with no TRX |
+| [Send USDT without TRX](https://vladyslav-prytula.github.io/tronergy-energy-price/gasless-trc20-api.html) | Sending USDT from a wallet with no TRX |
 | [Price data](https://vladyslav-prytula.github.io/tronergy-energy-price/data.html) | The hourly dataset and how it is made |
 | [Price widget](https://vladyslav-prytula.github.io/tronergy-energy-price/widget.html) | A live price card for your site |
 | [Fee calculator for your site](https://tronergy.io/tools/usdt-fee-widget) | A USDT transfer calculator to embed, in 8 languages, without cookies |
@@ -150,6 +186,8 @@ To run it in another client, see [mcp/README.md](mcp/README.md).
 | [Uptime record](https://vladyslav-prytula.github.io/tronergy-energy-price/uptime.html) | Checks of the price API and the hours without a quote |
 
 ## Contributing
+
+[![Check](https://github.com/vladyslav-prytula/tronergy-energy-price/actions/workflows/check.yml/badge.svg)](https://github.com/vladyslav-prytula/tronergy-energy-price/actions/workflows/check.yml) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 Bug reports, examples and fixes are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md), or [open an issue](https://github.com/vladyslav-prytula/tronergy-energy-price/issues) for a wrong price, an SDK bug or a missing example.
 
