@@ -1,0 +1,73 @@
+# A new version of the one-file clients. Started by a tag such as sdk-v1.0.2.
+# Runs the tests, then makes a release with the files, their SHA-256 list and a signed statement
+# that says from which commit and workflow they come. How to check a file: see the release text.
+name: Release
+
+on:
+  push:
+    tags: ['sdk-v*']
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.13'
+      - run: npm ci --ignore-scripts
+      - run: python -m pip install --require-hashes -r requirements-dev.txt
+      - run: npm test
+      - name: The tag must match the version in all three files
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          version="${TAG#sdk-v}"
+          grep -qF "VERSION = \"$version\"" sdk/tronergy.mjs
+          grep -qF "__version__ = \"$version\"" sdk/tronergy.py
+          grep -qF "v$version" sdk/tronergy.d.mts
+      - name: Collect the files and their hashes
+        run: |
+          mkdir dist
+          cp sdk/tronergy.py sdk/tronergy.mjs sdk/tronergy.d.mts dist/
+          cd dist
+          sha256sum tronergy.* > SHA256SUMS
+      - name: Sign where the files come from
+        id: attest
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: dist/*
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+          BUNDLE: ${{ steps.attest.outputs.bundle-path }}
+        run: |
+          cp "$BUNDLE" dist/tronergy-sdk.intoto.jsonl
+          {
+            echo "One-file clients for Python and Node.js. For new projects use the [official packages](https://github.com/Tronergy/tronergy-packages#install)."
+            echo
+            echo "What changed: [CHANGELOG.md](https://github.com/$GITHUB_REPOSITORY/blob/$TAG/CHANGELOG.md)"
+            echo
+            echo "Check a file before you use it:"
+            echo
+            echo '```sh'
+            echo "gh attestation verify tronergy.py --repo $GITHUB_REPOSITORY"
+            echo "sha256sum --check SHA256SUMS"
+            echo '```'
+          } > notes.md
+          gh release create "$TAG" dist/* --repo "$GITHUB_REPOSITORY" --verify-tag --title "Tronergy one-file clients ${TAG#sdk-v}" --notes-file notes.md
