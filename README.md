@@ -1,10 +1,20 @@
 # Tronergy: live TRON energy price
 
+[![Check](https://github.com/vladyslav-prytula/tronergy-energy-price/actions/workflows/check.yml/badge.svg)](https://github.com/vladyslav-prytula/tronergy-energy-price/actions/workflows/check.yml) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
 Check what a USDT TRC-20 transfer costs on TRON right now. No API key.
+
+[![The price page on 26 December 2026: a USDT transfer to someone who holds USDT costs 1.51 TRX, and 3.03 TRX to a new holder](docs/price-page.png)](https://vladyslav-prytula.github.io/tronergy-energy-price/)
+
+**Status:** in use. The page asks for the live price each time you open it. A script writes the files in `data/`, and each one says when it was made.
 
 - **[Read the live price](https://vladyslav-prytula.github.io/tronergy-energy-price/)**
 - **[Install an official package](https://github.com/Tronergy/tronergy-packages#install)** for TypeScript, Python, PHP or n8n
 - **[Send USDT without TRX](https://docs.tronergy.io/docs/guides/send-usdt)**
+
+## Installation
+
+You can ask the price API directly, without installing anything:
 
 ```sh
 curl "https://apiv2.tronergy.io/api/relayer_tron/public/rate?energy=65000"
@@ -15,6 +25,28 @@ curl "https://apiv2.tronergy.io/api/relayer_tron/public/rate?energy=65000"
 ```
 
 This is a real answer from 26 December 2026, 00:21 UTC. That much energy is enough for one USDT transfer to someone who already holds USDT. The energy cost 1.44 TRX. Without it the network burns about 6.5 TRX. Bandwidth is extra in both cases.
+
+For your own code, take the official package:
+
+```sh
+npm install tronergy
+```
+
+There are packages for [Python, PHP and n8n](https://github.com/Tronergy/tronergy-packages#install) too.
+
+## Usage
+
+Save this as `price.mjs` and run `node price.mjs`:
+
+```js
+import { Tronergy } from 'tronergy'
+
+const tronergy = new Tronergy()
+const { priceTrx } = await tronergy.prices.current(65_000)
+console.log(`65,000 energy for 1 hour costs ${priceTrx} TRX`)
+```
+
+[examples/](examples/README.md) does the same without any package, in JavaScript and Python. [docs/](docs/README.md) explains every field of the answer.
 
 This repository contains the average, minimum and maximum price for each UTC hour over the last 7 days, as CSV and JSON: [`data/tron-energy-price-hourly.csv`](data/tron-energy-price-hourly.csv) and [`data/tron-energy-price-hourly.json`](data/tron-energy-price-hourly.json). Every hour behind those averages is in [`data/tron-energy-price-points.csv`](data/tron-energy-price-points.csv), marked as quoted in that hour or not. The data is published by Tronergy, which sells TRON energy, and shows Tronergy's own prices.
 
@@ -54,7 +86,7 @@ Let Claude, ChatGPT, Cursor or VS Code answer with the live price, and use your 
 ### Hosted server: nothing to install
 
 | Address | What the assistant can do |
-|---|---|
+| --- | --- |
 | `https://docs.tronergy.io/mcp/account` | You sign in in the browser and press Allow. It can then also read your balance and orders. If you allow spending, it can rent energy and relay USDT transfers that you signed, up to your limit for 24 hours |
 | `https://docs.tronergy.io/mcp` | No account: read live prices and the price history, and prepare an energy order that you pay from your own wallet |
 
@@ -62,16 +94,20 @@ Servers and scripts send a [Tronergy API key](https://docs.tronergy.io/docs/auth
 
 No tool accepts a private key. Transactions come back unsigned, and you sign them yourself. Two tools spend your prepaid TRX balance, `rent_energy` and `submit_signed_transaction`. Both need a maximum price and order nothing if the price is above it at the last check.
 
-**Claude Code**
+#### Claude Code
 
 ```sh
 claude mcp add --transport http tronergy https://docs.tronergy.io/mcp/account
 claude mcp login tronergy
 ```
 
-**VS Code:** [review and install the server](https://vscode.dev/redirect?url=vscode%3Amcp%2Finstall%3F%257B%2522name%2522%253A%2522tronergy%2522%252C%2522type%2522%253A%2522http%2522%252C%2522url%2522%253A%2522https%253A%252F%252Fdocs.tronergy.io%252Fmcp%252Faccount%2522%257D). Check the address before you approve it.
+#### VS Code
 
-**Cursor:** add this to `~/.cursor/mcp.json`.
+[review and install the server](https://vscode.dev/redirect?url=vscode%3Amcp%2Finstall%3F%257B%2522name%2522%253A%2522tronergy%2522%252C%2522type%2522%253A%2522http%2522%252C%2522url%2522%253A%2522https%253A%252F%252Fdocs.tronergy.io%252Fmcp%252Faccount%2522%257D). Check the address before you approve it.
+
+#### Cursor
+
+Add this to `~/.cursor/mcp.json`.
 
 ```json
 {
@@ -99,7 +135,7 @@ To run it in another client, see [mcp/README.md](mcp/README.md).
 ## Pages
 
 | Page | What it shows |
-|---|---|
+| --- | --- |
 | [Price today](https://vladyslav-prytula.github.io/tronergy-energy-price/) | Live cost of 65,000 and 131,000 energy, compared with burning TRX |
 | [Cheapest hours](https://vladyslav-prytula.github.io/tronergy-energy-price/cheapest-time.html) | Average price for each UTC hour |
 | [Who pays the USDT fee](https://vladyslav-prytula.github.io/tronergy-energy-price/who-pays-usdt-fees.html) | One week of TRON blocks, with method and CSV files |
@@ -115,12 +151,12 @@ To run it in another client, see [mcp/README.md](mcp/README.md).
 
 ## Contributing
 
-Bug reports, examples and fixes are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md), or [open an issue](https://github.com/vladyslav-prytula/tronergy-energy-price/issues/new/choose) for a wrong price, an SDK bug or a missing example.
+Bug reports, examples and fixes are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md), or [open an issue](https://github.com/vladyslav-prytula/tronergy-energy-price/issues) for a wrong price, an SDK bug or a missing example.
 
-## Licence
+## License
 
-Code: [MIT](LICENSE). Everything in the `data` folder: [CC BY 4.0](data/LICENSE), credit Tronergy with a link to https://tronergy.io.
+Code: [MIT](LICENSE). Everything in the `data` folder: [CC BY 4.0](data/LICENSE), credit Tronergy with a link to [tronergy.io](https://tronergy.io).
 
-Made by [Tronergy](https://tronergy.io), a TRON energy rental service. Docs: https://docs.tronergy.io
+Made by [Tronergy](https://tronergy.io), a TRON energy rental service. Docs: [docs.tronergy.io](https://docs.tronergy.io)
 
-Built by [Vladyslav Prytula](https://vladyslav-prytula.github.io/). Available from January 2027: [book a 15-minute call](https://cal.com/vladyslav-sfnxbc/15min).
+Built and maintained by [Vladyslav Prytula](https://vladyslav-prytula.github.io/). Available from January 2027: [book a 15-minute call](https://cal.com/vladyslav-sfnxbc/15min).

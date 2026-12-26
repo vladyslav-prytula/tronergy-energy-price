@@ -3,7 +3,7 @@
 There are two. They are separate programs with different tools.
 
 | | Hosted server | Local price server |
-|---|---|---|
+| --- | --- | --- |
 | Where | `https://docs.tronergy.io/mcp` and, with your account, `https://docs.tronergy.io/mcp/account` | the file in this folder |
 | Version | 2.2.0 | 1.2.0 |
 | Without an account | live prices, and energy orders that you pay from your own wallet | live prices |
@@ -56,5 +56,5 @@ Add it to your client, e.g. Claude Desktop `claude_desktop_config.json`:
 - Wrong input is refused with a clear message, never replaced by a default. `energy` is a whole number from 32,000 to 6,500,000.
 - The public `/rate` endpoint quotes up to 6,500,000 energy per request. `estimate_transfer_cost` asks for
   larger totals in parts.
-- Docs page: https://vladyslav-prytula.github.io/tronergy-energy-price/mcp-server.html
+- Docs page: [MCP server](https://vladyslav-prytula.github.io/tronergy-energy-price/mcp-server.html)
 - Code licence: MIT.

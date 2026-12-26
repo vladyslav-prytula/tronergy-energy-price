@@ -3,7 +3,7 @@
 One folder per month. Each folder holds totals only. There are no wallet addresses in it.
 
 | File | Content |
-|---|---|
+| --- | --- |
 | `summary.json` | Sample size, period, totals and estimates |
 | `by-result.csv` | Transfers by how the energy was paid |
 | `by-hour.csv` | The same totals for each UTC hour |
@@ -31,9 +31,9 @@ Then read `who-pays-usdt-fees.html` once and check that every sentence still fit
 
 `local/rows.json` holds wallet addresses. Git ignores that folder. Do not publish the file.
 
-Method and limits: https://vladyslav-prytula.github.io/tronergy-energy-price/who-pays-usdt-fees.html
+Method and limits: [who pays the USDT fee](https://vladyslav-prytula.github.io/tronergy-energy-price/who-pays-usdt-fees.html)
 
-Licence: CC BY 4.0, credit Tronergy with a link to https://tronergy.io.
+Licence: CC BY 4.0, credit Tronergy with a link to [tronergy.io](https://tronergy.io).
 
 ## Our price by hour
 
@@ -63,7 +63,7 @@ python3 tools/price_week.py data/fee-study/2026-12/tronergy-price-hourly.csv
 We are not the lowest price at every moment. On 24 December 2026 we read our public price and the public price of one other seller together, 8 times between 14:41 and 15:02 UTC. The other seller's price was lower 8 times.
 
 | 14:41 UTC, 1 hour rental | Tronergy | Other seller | Difference |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | 65,000 energy | 1.9635 TRX | 1.9500 TRX | 0.0135 TRX |
 | 131,000 energy | 3.9369 TRX | 3.9210 TRX | 0.0159 TRX |
 

@@ -5,7 +5,7 @@
 ## Move to the packages
 
 | | One-file client | Official package |
-|---|---|---|
+| --- | --- | --- |
 | Python | 3.9 or newer, no dependencies | 3.9 or newer, installs its dependencies |
 | Node.js | 18 or newer | 20.3 or newer |
 | Rent energy | `delegate_energy`, `delegateEnergy` | `rent_energy`, `rentEnergy` |
@@ -62,12 +62,14 @@ relay = tg.relay(signed_tx)      # no sync argument: wait for the operation inst
 print(tg.wait_for_operation(relay.operation_id).status)
 ```
 
-# Python client (tronergy.py)
+## Python client (tronergy.py)
 
-Single-file Python client for the Tronergy API (https://docs.tronergy.io). Standard library only —
+Single-file Python client for the Tronergy API ([docs.tronergy.io](https://docs.tronergy.io)). Standard library only —
 no `pip install`, no dependencies. Python 3.9+.
 
-    curl -O https://raw.githubusercontent.com/vladyslav-prytula/tronergy-energy-price/main/sdk/tronergy.py
+```sh
+curl -O https://raw.githubusercontent.com/vladyslav-prytula/tronergy-energy-price/main/sdk/tronergy.py
+```
 
 ```python
 from tronergy import Tronergy, TronergyError
@@ -81,10 +83,10 @@ op = tg.delegate_energy("TJRabPrwbZy45sbavfcjinPJC18kjpRTv8", 65000)
 print(tg.wait(op["operationId"])["status"])
 ```
 
-## Methods
+### Python methods
 
 | Method | API endpoint | Key |
-|---|---|---|
+| --- | --- | --- |
 | `price(energy=65000)` | `GET /api/relayer_tron/public/rate` | no |
 | `price_history(hours=48, energy=65000)` | `GET /api/relayer_tron/public/price-history` | no |
 | `cheapest_hours(hours=168, energy=65000)` | computed from price_history | no |
@@ -101,7 +103,7 @@ print(tg.wait(op["operationId"])["status"])
 `TronergyError` carries `.status`, `.code` (the API's `error` string, e.g. `SIMULATION_REVERTED`,
 `TX_EXPIRED`, `INSUFFICIENT_BALANCE`), `.message`, `.hint`, `.details`.
 
-## Behaviour worth knowing
+### Behaviour worth knowing
 
 - Every request runs on TRON mainnet and spends your real balance. There is no sandbox. Start with one
   65,000 energy order. To see the price first, call `price()`; it needs no API key.
@@ -110,12 +112,14 @@ print(tg.wait(op["operationId"])["status"])
   when you do not pass one, so a transport-level retry cannot create a second relay.
 - Retries: 429 on any method (the request was rejected, nothing ran); 5xx only on GET or on POSTs
   that carry an idempotency key. `Retry-After` is honoured.
+- `base_url` must start with `https://`, so that your API key never travels in the open. Plain `http://` works only for
+  this computer (`localhost`), for tests. The client doesn't follow a redirect to another host.
 - `stream()` ignores `:heartbeat` comments and stops at the first final status.
 - HTTPS verification uses the system trust store. On a python.org macOS build where
   `CERTIFICATE_VERIFY_FAILED` appears, run the bundled "Install Certificates.command" once, or set
   `SSL_CERT_FILE=/etc/ssl/cert.pem`.
 
-## Tests
+### Python tests
 
 `tests/test_client.py` — `python3 tests/test_client.py` (stdlib `unittest`).
 
@@ -126,12 +130,14 @@ print(tg.wait(op["operationId"])["status"])
 
 The live relay endpoints need an account key and are not called by the tests.
 
-# Node.js client (tronergy.mjs)
+## Node.js client (tronergy.mjs)
 
 Single-file ESM client for the same API — Node 18+ (native `fetch`), no dependencies, no build step.
 TypeScript declarations ship next to it in `tronergy.d.mts`; keep both files in the same folder.
 
-    curl -O https://raw.githubusercontent.com/vladyslav-prytula/tronergy-energy-price/main/sdk/tronergy.mjs
+```sh
+curl -O https://raw.githubusercontent.com/vladyslav-prytula/tronergy-energy-price/main/sdk/tronergy.mjs
+```
 
 ```js
 import { Tronergy, TronergyError } from "./tronergy.mjs";
@@ -150,11 +156,13 @@ Methods mirror the Python client in camelCase: `price`, `priceHistory`, `cheapes
 `submitBatch`, `getBatch`, `retryBatch`, `stream` (async iterator over SSE), `balance`, `modes`.
 Errors throw `TronergyError` with `.status`, `.code`, `.message`, `.hint`, `.details`, `.body`.
 
-## Tests
+### Node.js tests
 
-    node --test sdk/tests/test_client.mjs      # 14 tests: live price reads + mocked keyed paths
+```sh
+node --test sdk/tests/test_client.mjs      # 14 tests: live price reads + mocked keyed paths
 
-    npx -p typescript@5 tsc --noEmit --strict --target es2022 --module nodenext --moduleResolution nodenext <file>.ts
+npx -p typescript@5 tsc --noEmit --strict --target es2022 --module nodenext --moduleResolution nodenext <file>.ts
+```
 
 The keyed methods are exercised against a local mock server (paths, `x-api-key`, body fields,
 idempotency replay, 429 retry, `SIMULATION_REVERTED` mapping, polling, SSE termination). Live relay
