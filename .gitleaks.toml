@@ -1,0 +1,18 @@
+title = "tronergy-energy-price"
+
+[extend]
+useDefault = true
+
+# The scanner takes "price API, apiv2.tronergy.io" for a key. This address is public, needs no key and stands on every page.
+[[allowlists]]
+description = "Words around the public price address"
+regexTarget = "line"
+regexes = ['''(?i)public price API, apiv2\.tronergy\.io''']
+
+# An example in the documentation. An idempotency key names one order, it opens nothing.
+[[allowlists]]
+description = "Example idempotencyKey in a code sample"
+regexTarget = "line"
+regexes = ['''idempotencyKey''']
+paths = ['''^gasless-trc20-api\.html$''']
+condition = "AND"

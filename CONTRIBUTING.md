@@ -8,14 +8,20 @@ Bug reports, examples and fixes are welcome.
 
 ## Before you open a pull request
 
-Run the tests from the root of the repository. They need no API key and never send an order.
+Run all tests from the main folder. They need no API key and never send an order. You need Node.js 22.12 or later and Python 3.10 or later.
 
 ```sh
-python3 sdk/tests/test_client.py
-node --test sdk/tests/test_client.mjs
-python3 tools/tests/test_fee_study.py
+npm ci
+python3 -m pip install --require-hashes -r requirements-dev.txt
+npm test
 ```
+
+[tests/README.md](tests/README.md) says what each group checks.
+
+The Python tools open web addresses only through `tools/open_https.py`. A new host needs a line in its list.
 
 Scripts write the figures on most pages again several times a day, so please report a wrong figure as an issue instead of editing it by hand.
 
-Code you send is published under the MIT licence.
+Code you send is published under the MIT license.
+
+Please follow the [code of conduct](CODE_OF_CONDUCT.md). For security problems see [SECURITY.md](SECURITY.md).

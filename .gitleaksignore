@@ -1,0 +1,8 @@
+# False alarms in old commits. Six are ordinary words around the public price address, one is an example idempotencyKey.
+4b200c1b0f9f81ffe23d80e07a06b16d1cc0fff8:node-sdk.html:generic-api-key:142
+4b200c1b0f9f81ffe23d80e07a06b16d1cc0fff8:mcp-server.html:generic-api-key:124
+4b200c1b0f9f81ffe23d80e07a06b16d1cc0fff8:python-sdk.html:generic-api-key:140
+ccd1932acf40833eb3a34208f995214ce4e7a101:node-sdk.html:generic-api-key:133
+63973014e9b6afae817aeeeadef5fd1da8c97617:mcp-server.html:generic-api-key:117
+46920f4ee99c4472c58ff67d9e99487d2835c897:python-sdk.html:generic-api-key:130
+d6279d39946eb619fa89259ae42da7243188b45f:gasless-trc20-api.html:generic-api-key:96
