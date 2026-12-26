@@ -1,0 +1,58 @@
+# Started by hand. Adds signatures to three releases from before signed releases existed.
+# Nothing in the releases changes: a file gets a signature only if it is the same as in the tagged commit.
+# An .mcpb file is a zip archive. Its program is compared with the tag. Its manifest never was in this repository,
+# so only the version in it is checked, and the release text says so.
+name: Sign older releases
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sign-older-releases
+
+jobs:
+  sign:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      id-token: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+      - name: Compare the files with the tags
+        run: bash tools/check_older_releases.sh
+      - name: Sign them
+        run: |
+          for file in older/*/*; do
+            cosign sign-blob --yes --bundle "$file.sigstore.json" "$file"
+            cosign verify-blob --bundle "$file.sigstore.json" \
+              --certificate-identity "https://github.com/$GITHUB_WORKFLOW_REF" \
+              --certificate-oidc-issuer https://token.actions.githubusercontent.com "$file"
+          done
+      - name: Add the signatures and say so in the release text
+        run: |
+          for folder in older/*; do
+            tag=$(basename "$folder")
+            gh release upload "$tag" "$folder"/*.sigstore.json --clobber --repo "$GITHUB_REPOSITORY"
+            gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json body --jq .body > notes.md
+            if grep -qF "Signed afterwards" notes.md; then continue; fi
+            {
+              echo
+              echo "Signed afterwards, in December 2026."
+              if [[ "$tag" == mcp-* ]]; then
+                echo "The program in the \`.mcpb\` file is the same as in the tagged commit. The manifest in it isn't in this repository."
+              else
+                echo "The files are the same as in the tagged commit."
+              fi
+            } >> notes.md
+            gh release edit "$tag" --repo "$GITHUB_REPOSITORY" --notes-file notes.md
+          done

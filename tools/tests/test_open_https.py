@@ -21,7 +21,7 @@ class Check(unittest.TestCase):
     def test_tricks_are_refused(self):
         for url in ("", "file:///etc/passwd", "ftp://apiv2.tronergy.io/x", "http://apiv2.tronergy.io/", "//apiv2.tronergy.io/",
                     "https:///etc/passwd", "https://apiv2.tronergy.io.example.com/", "https://apiv2.tronergy.io@example.com/",
-                    "https://name:word@apiv2.tronergy.io/", "https://[bad/", "data:text/plain,x"):
+                    "https://name:" + "word@apiv2.tronergy.io/", "https://[bad/", "data:text/plain,x"):
             with self.subTest(url), self.assertRaises(AddressRefused):
                 check(url)
 

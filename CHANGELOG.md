@@ -13,6 +13,8 @@ The website and the data change without a version. The one-file clients (`sdk-v.
 - One command, `npm test`, runs all tests, now also on every push. New tests use random prices, amounts and broken answers
 - The Python tools open web addresses only through `tools/open_https.py`, which knows a short list of hosts
 - New: [every field of the price answer](docs/README.md), [examples](examples/README.md), CodeQL and weekly update requests
+- The older releases sdk 1.0.1, mcp 1.2.0 and mcp 1.0.0 get a signature afterwards. `tools/check_older_releases.sh` first compares their files with the tags
+- [SECURITY.md](SECURITY.md) says how long a report stays private
 
 ## mcp 1.2.0
 
