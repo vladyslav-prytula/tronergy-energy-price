@@ -2,9 +2,9 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.tronergy/energy-price",
   "title": "Tronergy: TRON energy and USDT transfers",
-  "description": "TRON energy price, open to all. Sign in to rent energy and relay USDT, paid from your TRX balance.",
-  "version": "2.1.0",
-  "websiteUrl": "https://docs.tronergy.io/docs/guides/mcp",
+  "description": "Order TRON energy in the chat: right size, live price, no account. Or sign in and use your balance.",
+  "version": "2.2.0",
+  "websiteUrl": "https://tronergy.io",
   "repository": {
     "url": "https://github.com/vladyslav-prytula/tronergy-energy-price",
     "source": "github",
@@ -14,7 +14,9 @@
     {
       "src": "https://docs.tronergy.io/favicon-96.png",
       "mimeType": "image/png",
-      "sizes": ["96x96"]
+      "sizes": [
+        "96x96"
+      ]
     }
   ],
   "remotes": [
@@ -24,7 +26,7 @@
       "headers": [
         {
           "name": "x-api-key",
-          "description": "Tronergy API key, for servers and scripts. Without it, only prices and energy orders without an account.",
+          "description": "Tronergy API key, for servers and scripts. Without it: prices, and energy orders without an account.",
           "isRequired": false,
           "isSecret": true
         }

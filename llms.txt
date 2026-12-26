@@ -37,7 +37,7 @@
 - [Sitemap](https://vladyslav-prytula.github.io/tronergy-energy-price/sitemap.xml)
 
 ## For AI agents
-- [MCP server `io.tronergy/energy-price`](https://registry.modelcontextprotocol.io/v0/servers/io.tronergy%2Fenergy-price/versions/latest) — the official MCP registry entry, v2.1.0, for the hosted server
+- [MCP server `io.tronergy/energy-price`](https://registry.modelcontextprotocol.io/v0/servers/io.tronergy%2Fenergy-price/versions/latest) — the official MCP registry entry, v2.2.0, for the hosted server
 - **Hosted MCP endpoint, no install:** `https://docs.tronergy.io/mcp` (streamable HTTP). Without an account: live prices, price history and energy orders that you pay from your own wallet. With your account: `https://docs.tronergy.io/mcp/account`, sign in in the browser, no API key. It reads the balance and orders and, if you allow spending up to a limit, rents energy and relays USDT transfers that you signed. Servers and scripts send an API key in `x-api-key` to the first address. [Guide](https://docs.tronergy.io/docs/guides/mcp)
 - [Local MCP server](https://vladyslav-prytula.github.io/tronergy-energy-price/mcp-server.html) — a download with four read-only price tools: `get_energy_price`, `get_price_history`, `get_cheapest_hours`, `estimate_transfer_cost`
 
