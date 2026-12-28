@@ -25,6 +25,7 @@
 - [Official packages for TypeScript, Python, PHP and n8n](https://github.com/Tronergy/tronergy-packages) — on npm and PyPI as `tronergy`, on Packagist as `tronergy/tronergy-php`; the n8n node installs from GitHub
 - Older one-file clients, replaced by the packages: [Python SDK](https://vladyslav-prytula.github.io/tronergy-energy-price/python-sdk.html) · [Node.js SDK](https://vladyslav-prytula.github.io/tronergy-energy-price/node-sdk.html)
 - [MCP server for AI agents](https://vladyslav-prytula.github.io/tronergy-energy-price/mcp-server.html)
+- [Tronergy in other places](https://vladyslav-prytula.github.io/tronergy-energy-price/other-places.html) — fee calculators for seven languages, open fee data, a Grafana dashboard, guides in six languages and AI tools on other sites
 - [Embeddable live price widget](https://vladyslav-prytula.github.io/tronergy-energy-price/widget.html)
 - [Embeddable USDT fee calculator, 8 languages](https://tronergy.io/tools/usdt-fee-widget)
 

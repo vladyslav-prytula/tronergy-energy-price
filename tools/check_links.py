@@ -31,7 +31,8 @@ BASE = "https://vladyslav-prytula.github.io/tronergy-energy-price/"
 PAGES = ["", "cheapest-time.html", "widget.html", "usdt-trc20-fees-at-volume.html",
          "gasless-trc20-api.html", "price-api.html", "python-sdk.html", "node-sdk.html",
          "mcp-server.html", "data.html", "uptime.html",
-         "who-pays-usdt-fees.html", "tron-fee-statistics.html"]
+         "who-pays-usdt-fees.html", "tron-fee-statistics.html",
+         "other-places.html"]
 
 ENDPOINTS = [
     "https://tronergy.io/",
@@ -46,6 +47,10 @@ ENDPOINTS = [
     "https://apiv2.tronergy.io/api/relayer_tron/public/rate?energy=65000",
 ]
 LEGACY = ["https://tronergy.io/docs", "https://tronergy.io/docs/"]
+
+# npm answers every program with 403 and people with the page. Only this address and
+# only this status is accepted, and the output names it, so open such links in a browser.
+REFUSES_PROGRAMS = {"https://www.npmjs.com/package/tron-usdt-fee": 403}
 
 HREF_RE = re.compile(r'(?:href|src)="([^"]+)"')
 UA = "TronergyLinkCheck/1.0 (+https://tronergy.io)"
@@ -127,7 +132,7 @@ def main():
     for url, kind, (st, err) in results:
         buckets[kind].append({"url": url, "status": st, "error": err,
                               "where": links.get(url, []) if kind == "LINKS" else [],
-                              "ok": ok(st)})
+                              "ok": ok(st) or (url in REFUSES_PROGRAMS and st == REFUSES_PROGRAMS[url])})
 
     now = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     print(f"link check {now}  pages={len(PAGES)}  links={len(buckets['LINKS'])}  "
@@ -146,6 +151,10 @@ def main():
             detail = r["error"] or f"HTTP {r['status']}"
             where = f"  (on {', '.join(r['where'])})" if r["where"] else ""
             print(f"  FAIL {r['url']}  {detail}{where}")
+
+    for r in buckets["LINKS"]:
+        if r["ok"] and not ok(r["status"]):
+            print(f"  BY HAND  {r['status']}  {r['url']}  (on {', '.join(r['where'])})")
 
     print("LEGACY (informational):")
     for r in buckets["LEGACY"]:

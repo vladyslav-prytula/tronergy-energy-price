@@ -15,7 +15,8 @@ HOST = "vladyslav-prytula.github.io"
 PATHS = ["", "cheapest-time.html", "widget.html", "usdt-trc20-fees-at-volume.html",
          "gasless-trc20-api.html", "price-api.html", "python-sdk.html", "node-sdk.html",
          "mcp-server.html", "data.html", "llms.txt", "uptime.html",
-         "who-pays-usdt-fees.html", "tron-fee-statistics.html"]
+         "who-pays-usdt-fees.html", "tron-fee-statistics.html",
+         "other-places.html", "feed.xml"]
 
 def main():
     key = sys.argv[1] if len(sys.argv) > 1 else "5243851490243b5d49a58affeb4ebdab"
