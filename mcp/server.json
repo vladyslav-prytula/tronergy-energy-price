@@ -2,8 +2,8 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.tronergy/energy-price",
   "title": "Tronergy: TRON energy and USDT transfers",
-  "description": "Order TRON energy in the chat: right size, live price, no account. Or sign in and use your balance.",
-  "version": "2.2.0",
+  "description": "Why did a USDT transfer cost 13 TRX? Live TRON energy prices, transfer costs, orders. No sign-in.",
+  "version": "2.3.0",
   "websiteUrl": "https://tronergy.io",
   "repository": {
     "url": "https://github.com/vladyslav-prytula/tronergy-energy-price",
@@ -22,15 +22,7 @@
   "remotes": [
     {
       "type": "streamable-http",
-      "url": "https://docs.tronergy.io/mcp",
-      "headers": [
-        {
-          "name": "x-api-key",
-          "description": "Tronergy API key, for servers and scripts. Without it: prices, and energy orders without an account.",
-          "isRequired": false,
-          "isSecret": true
-        }
-      ]
+      "url": "https://docs.tronergy.io/mcp"
     },
     {
       "type": "streamable-http",
