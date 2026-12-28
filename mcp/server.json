@@ -3,7 +3,7 @@
   "name": "io.tronergy/energy-price",
   "title": "Tronergy: TRON energy and USDT transfers",
   "description": "Why did a USDT transfer cost 13 TRX? Live TRON energy prices, transfer costs, orders. No sign-in.",
-  "version": "2.3.0",
+  "version": "2.3.1",
   "websiteUrl": "https://tronergy.io",
   "repository": {
     "url": "https://github.com/vladyslav-prytula/tronergy-energy-price",
