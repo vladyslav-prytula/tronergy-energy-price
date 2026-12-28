@@ -3,15 +3,17 @@
   <title>Tronergy: new pages about TRON fees</title>
   <link href="https://vladyslav-prytula.github.io/tronergy-energy-price/"/>
   <link rel="self" type="application/atom+xml" href="https://vladyslav-prytula.github.io/tronergy-energy-price/feed.xml"/>
+  <link rel="hub" href="https://pubsubhubbub.appspot.com/"/>
+  <link rel="hub" href="https://pubsubhubbub.superfeedr.com/"/>
   <id>https://vladyslav-prytula.github.io/tronergy-energy-price/</id>
-  <updated>2026-12-28T07:00:00Z</updated>
+  <updated>2026-12-28T15:30:00Z</updated>
   <author><name>Tronergy</name><uri>https://tronergy.io</uri></author>
   <entry>
     <title>Tronergy in other places</title>
     <link href="https://vladyslav-prytula.github.io/tronergy-energy-price/other-places.html"/>
     <id>https://vladyslav-prytula.github.io/tronergy-energy-price/other-places.html</id>
-    <updated>2026-12-28T07:00:00Z</updated>
-    <summary>Where to find Tronergy outside our own sites: fee calculators for seven languages, open fee data, a Grafana dashboard, guides in six languages and AI tools.</summary>
+    <updated>2026-12-28T15:30:00Z</updated>
+    <summary>Where to find Tronergy outside our own sites: fee calculators for seven languages, open fee data, a Grafana dashboard, guides in five languages and AI tools.</summary>
   </entry>
   <entry>
     <title>TRON fee statistics</title>
