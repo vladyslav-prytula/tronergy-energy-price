@@ -12,6 +12,32 @@ def call(owner="41aa", own=0, fee=0, total=64285, result="SUCCESS", sel="a9059cb
             "txid": "x", "block": block, "ts": ts}
 
 
+class AmountBands(unittest.TestCase):
+    def test_each_successful_transfer_lands_in_one_band_and_one_group(self):
+        def paid(amount, fee=0, net=0, result="SUCCESS", sel="a9059cbb"):
+            return dict(call(fee=fee, net=net, result=result, sel=sel), amount=amount)
+        rows = [paid(0), paid(0.48, net=345000), paid(1, fee=6428500), paid(9.99, fee=6428500, net=345000), paid(10),
+                paid(10_000, net=345000), paid(5, result="OUT_OF_ENERGY", fee=100), paid(None, sel="095ea7b3", fee=100)]
+        table = {(r["amount_usdt"], r["trx_burned_for"]): r for r in fee_study.amount_bands(rows)}
+        filled = {key for key, r in table.items() if r["transfers"]}
+        self.assertEqual(filled, {("0", "neither"), ("under 1", "bandwidth_only"), ("1-10", "energy_only"), ("1-10", "both"),
+                                  ("10-100", "neither"), ("10,000 or more", "bandwidth_only")})
+        self.assertEqual(table["1-10", "both"]["share_of_band"], 0.5)
+        self.assertAlmostEqual(table["1-10", "both"]["trx_burned_for_energy"], 6.4285)
+
+    def test_published_bands_add_up_to_the_published_totals(self):
+        folder = os.path.join(ROOT, "data/fee-study/2026-12")
+        with open(os.path.join(folder, "by-amount-band.csv"), encoding="utf-8") as handle:
+            rows = list(csv.DictReader(handle))
+        with open(os.path.join(folder, "summary.json"), encoding="utf-8") as handle:
+            totals = json.load(handle)["totals"]
+        count = lambda *groups: sum(int(r["transfers"]) for r in rows if r["trx_burned_for"] in groups)  # noqa: E731
+        self.assertEqual(count(*fee_study.BURNS), totals["successful"])
+        self.assertEqual(count("bandwidth_only", "neither"), totals["burned_none"])
+        self.assertEqual(count("bandwidth_only"), totals["paid_bandwidth_only"])
+        self.assertEqual(count("bandwidth_only", "both"), totals["paid_bandwidth"])
+
+
 class Totals(unittest.TestCase):
     def test_each_transfer_is_counted_once_by_how_it_paid(self):
         rows = [call(own=64285), call(fee=6428500), call(own=60000, fee=428500), call(fee=13028500, total=130285),
