@@ -6,6 +6,7 @@ One folder per month. Each folder holds totals only. There are no wallet address
 | --- | --- |
 | `summary.json` | Sample size, period, totals and estimates |
 | `by-result.csv` | Transfers by how the energy was paid |
+| `by-amount-band.csv` | Successful transfers by amount and by what burned TRX: energy only, bandwidth only, both or neither |
 | `by-hour.csv` | The same totals for each UTC hour |
 | `by-block.csv` | The same totals for each block that was read and held USDT calls |
 | `tronergy-price.json` | Tronergy's own price range for 65,000 energy in the same period |
@@ -18,6 +19,14 @@ Read some blocks again and compare them with the list:
 ```sh
 python3 tools/fee_study.py check data/fee-study/2026-12/by-block.csv --blocks 20
 ```
+
+Read every listed block again and split the transfers by amount (about 4,200 requests to a public node):
+
+```sh
+python3 tools/fee_study.py bands data/fee-study/2026-12/by-block.csv local/by-amount-band.csv
+```
+
+"Neither" means that the transaction burned no TRX. The sender may still have paid someone for rented energy, or staked TRX.
 
 Add a month:
 

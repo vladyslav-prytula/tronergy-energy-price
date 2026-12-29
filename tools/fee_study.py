@@ -7,10 +7,12 @@ USDT contract directly. Python standard library only, no key needed.
   python3 tools/fee_study.py sample --count 2100 --window 201600
   python3 tools/fee_study.py summarize local/rows.json data/fee-study/2026-12 --count 2100 --window 201600
   python3 tools/fee_study.py check data/fee-study/2026-12/by-block.csv --blocks 20
+  python3 tools/fee_study.py bands data/fee-study/2026-12/by-block.csv local/by-amount-band.csv
 
 `sample` takes one random block from every (window / count) blocks and writes local/rows.json.
 That file holds wallet addresses. It stays on your computer: git ignores the folder.
 `summarize` writes totals only. `check` reads some listed blocks again and compares the totals.
+`bands` reads the listed blocks again and splits successful transfers by amount and by what burned TRX.
 """
 import argparse, collections, concurrent.futures, csv, json, os, random, statistics, sys, time
 from datetime import datetime, timezone
@@ -26,6 +28,9 @@ PRICE_HISTORY = "https://apiv2.tronergy.io/api/relayer_tron/public/price-history
 COUNT_FIELDS = ["calls", "transfers", "successful", "out_of_energy", "other_failed", "to_address_without_usdt",
                 "burned_all", "burned_part", "burned_none", "paid_bandwidth", "paid_bandwidth_only"]
 FIELDS = COUNT_FIELDS + ["energy_used", "trx_burned_for_energy", "trx_burned_for_bandwidth"]
+BANDS = (("0", 0), ("under 1", 1), ("1-10", 10), ("10-100", 100), ("100-1,000", 1000), ("1,000-10,000", 10000),
+         ("10,000 or more", float("inf")))
+BURNS = ("energy_only", "bandwidth_only", "both", "neither")
 HOSTS = KNOWN_HOSTS | {urlsplit(NODE).hostname}  # TRON_NODE may name another node
 
 
@@ -56,7 +61,9 @@ def read_block(number):
         if tx["txID"] not in receipts:
             raise ValueError(f"block {number}: receipt missing for {tx['txID']}")
         receipt = receipts[tx["txID"]].get("receipt", {})
-        rows.append({"owner": value["owner_address"], "sel": value.get("data", "")[:8],
+        data = value.get("data", "")
+        rows.append({"owner": value["owner_address"], "sel": data[:8],
+                     "amount": int(data[72:136] or "0", 16) / 1e6 if data[:8] == TRANSFER else None,
                      "energy_fee": receipt.get("energy_fee", 0), "net_fee": receipt.get("net_fee", 0),
                      "fee": receipts[tx["txID"]].get("fee"), "own": receipt.get("energy_usage", 0),
                      "total": receipt.get("energy_usage_total", 0), "res": receipt.get("result"),
@@ -83,6 +90,25 @@ def totals(rows):
     }
     out["other_failed"] = out["transfers"] - out["successful"] - out["out_of_energy"]
     return out
+
+
+def amount_bands(rows):
+    table = {name: {burn: {"transfers": 0, "energy": 0, "bandwidth": 0} for burn in BURNS} for name, _ in BANDS}
+    for r in rows:
+        if r["sel"] != TRANSFER or r["res"] != "SUCCESS":
+            continue
+        band = "0" if r["amount"] == 0 else next(name for name, limit in BANDS[1:] if r["amount"] < limit)
+        burn = BURNS[2 if r["energy_fee"] and r["net_fee"] else 0 if r["energy_fee"] else 1 if r["net_fee"] else 3]
+        cell = table[band][burn]
+        cell["transfers"] += 1
+        cell["energy"] += r["energy_fee"]
+        cell["bandwidth"] += r["net_fee"]
+    return [{"amount_usdt": band, "trx_burned_for": burn, "transfers": cell["transfers"],
+             "share_of_band": round(cell["transfers"] / size, 5) if size else "",
+             "trx_burned_for_energy": round(cell["energy"] / 1e6, 6),
+             "trx_burned_for_bandwidth": round(cell["bandwidth"] / 1e6, 6)}
+            for band, cells in table.items() for size in [sum(c["transfers"] for c in cells.values())]
+            for burn, cell in cells.items()]
 
 
 def interval(values):
@@ -223,6 +249,16 @@ def command_check(args):
     sys.exit(1 if wrong else 0)
 
 
+def command_bands(args):
+    with open(args.csv, encoding="utf-8") as handle:
+        numbers = [int(row["block"]) for row in csv.DictReader(handle)][:args.blocks]
+    with concurrent.futures.ThreadPoolExecutor(4) as pool:
+        rows = [row for block in pool.map(read_block, numbers) for row in block]
+    os.makedirs(os.path.dirname(args.out) or ".", exist_ok=True)
+    write_csv(args.out, amount_bands(rows))
+    print(f"read {len(numbers)} blocks, wrote {args.out}")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     commands = parser.add_subparsers(required=True)
@@ -239,6 +275,11 @@ def main():
     check.add_argument("csv")
     check.add_argument("--blocks", type=int, default=20)
     check.set_defaults(run=command_check)
+    bands = commands.add_parser("bands")
+    bands.add_argument("csv")
+    bands.add_argument("out")
+    bands.add_argument("--blocks", type=int, default=None)
+    bands.set_defaults(run=command_bands)
     args = parser.parse_args()
     args.run(args)
 
